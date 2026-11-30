@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.0](https://github.com/cambridge-collection/terraform-aws-workload-ecs/compare/v4.5.0...v4.6.0) (2026-11-30)
+
+
+### Features
+
+* **ecs:** allow disabling the existing-EFS ASG egress rule ([07ea2d2](https://github.com/cambridge-collection/terraform-aws-workload-ecs/commit/07ea2d29d087f3421d39e4c937957513768e5793))
+
 ## [4.5.0](https://github.com/cambridge-collection/terraform-aws-workload-ecs/compare/v4.4.1...v4.5.0) (2026-11-26)
 
 
