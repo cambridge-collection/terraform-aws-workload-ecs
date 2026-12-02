@@ -8,6 +8,10 @@ A CloudFront distribution allows access to the service via an Application Load B
 
 Note that this module has been designed so that several ECS service can be built on top of the same base architecture (resources built by module `terraform-aws-architecture-ecs`). The input `alb_listener_arn` is key to this arrangement, and a default Load Balancer Listener must have been built externally to allow multiple services to listen on the default HTTPs port 443.
 
+## Using a CloudFront Distribution Owned Elsewhere
+
+To expose the service through a CloudFront distribution managed outside this module (for example, a path-based cache behaviour on another stack's distribution using a CloudFront VPC origin for an internal ALB), set `cloudfront_distribution_create = false` and leave `allow_public_access = true`. The target group, listener rule (optionally restricted with `alb_listener_rule_path_patterns`), regional ACM certificate and ALB security group rules are still created, but no CloudFront distribution or CloudFront alias record is built. The output `domain_name` gives the host name matched by the listener rule and certificate; the external distribution should use it as the origin domain and must not forward the viewer `Host` header.
+
 ## Private Access and Service Discovery
 
 This module uses an input `allow_private_access` to control whether additional resources for private access will be built. This defaults to false.
