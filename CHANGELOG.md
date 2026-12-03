@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.6.1](https://github.com/cambridge-collection/terraform-aws-workload-ecs/compare/v4.6.0...v4.6.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **route53:** skip CloudFront alias when no distribution is created ([7610118](https://github.com/cambridge-collection/terraform-aws-workload-ecs/commit/76101183ffb3136d93c64d303d96637ce4ec1520))
+
 ## [4.6.0](https://github.com/cambridge-collection/terraform-aws-workload-ecs/compare/v4.5.0...v4.6.0) (2026-11-30)
 
 
