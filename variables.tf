@@ -153,18 +153,59 @@ variable "cloudfront_custom_error_responses" {
   default     = []
 }
 
+variable "cloudfront_default_cache_policy" {
+  type        = string
+  description = "Cache policy name for the CloudFront Distribution's default cache behaviour"
+  default     = "Managed-CachingDisabled"
+}
+
+variable "cloudfront_default_origin_request_policy" {
+  type        = string
+  description = "Origin request policy name for the CloudFront Distribution's default cache behaviour"
+  default     = "Managed-AllViewer"
+}
+
 variable "cloudfront_ordered_cache_behaviors" {
   type = list(object({
-    path_pattern           = string
-    target_origin_id       = string
-    allowed_methods        = optional(list(string), ["GET", "HEAD"])
-    cached_methods         = optional(list(string), ["GET", "HEAD"])
-    viewer_protocol_policy = optional(string, "redirect-to-https")
-    cache_policy_id        = optional(string)
-    compress               = optional(bool, true)
+    path_pattern                    = string
+    target_origin_id                = optional(string)
+    allowed_methods                 = optional(list(string))
+    cached_methods                  = optional(list(string))
+    viewer_protocol_policy          = optional(string, "redirect-to-https")
+    cache_policy_id                 = optional(string)
+    cache_policy_name               = optional(string, "Managed-CachingDisabled")
+    prevent_all_caching             = optional(bool, false)
+    compress                        = optional(bool, true)
+    origin_request_policy_name      = optional(string)
+    response_headers_policy_name    = optional(string)
+    attach_viewer_request_function  = optional(bool)
+    attach_viewer_response_function = optional(bool)
   }))
-  description = "Optional list of ordered cache behaviours to add to the CloudFront Distribution. Target origin ID must match the id of an origin"
+  description = <<-EOT
+    Optional list of ordered cache behaviours to add to the CloudFront Distribution, evaluated in list
+    order BEFORE the default behaviour (first match wins). List specific patterns before broad ones.
+    path_pattern matches the INCOMING viewer URI, before any viewer-request function rewrites it.
+    target_origin_id must match the id of an origin. When omitted, the behaviour targets the service
+    origin and inherits the default behaviour's allowed_methods, cached_methods,
+    origin request policy and viewer functions; otherwise these default to GET/HEAD and none
+    (respectively) for backwards compatibility.
+    cache_policy_id takes precedence over cache_policy_name. Policy names are resolved on the
+    us-east-1 provider, so they take AWS managed policies or a custom policy's .name reference.
+    prevent_all_caching stops the edge AND the browser caching the path: it selects
+    Managed-CachingDisabled and attaches a module-managed Cache-Control: no-store response headers
+    policy, overriding cache_policy_id and cache_policy_name.
+  EOT
   default     = []
+
+  validation {
+    condition     = length(distinct([for b in var.cloudfront_ordered_cache_behaviors : b.path_pattern])) == length(var.cloudfront_ordered_cache_behaviors)
+    error_message = "path_pattern values must be unique (CloudFront rejects duplicate ordered behaviors)."
+  }
+
+  validation {
+    condition     = alltrue([for b in var.cloudfront_ordered_cache_behaviors : !(b.prevent_all_caching && b.response_headers_policy_name != null)])
+    error_message = "prevent_all_caching attaches a module-managed response headers policy, so it cannot be combined with response_headers_policy_name on the same behavior."
+  }
 }
 
 variable "cloudfront_additional_origins" {
