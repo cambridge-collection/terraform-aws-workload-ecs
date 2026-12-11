@@ -181,7 +181,8 @@ variable "cloudfront_ordered_cache_behaviors" {
     path_pattern matches the INCOMING viewer URI, before any viewer-request function rewrites it.
     target_origin_id must match the id of an origin. When omitted, the behaviour targets the service
     origin and inherits the default behaviour's allowed_methods, cached_methods, Managed-AllViewer
-    origin request policy and viewer functions; otherwise these default to GET/HEAD and none.
+    origin request policy and viewer functions; otherwise these default to GET/HEAD and none
+    (respectively) for backwards compatibility.
     cache_policy_id takes precedence over cache_policy_name. Policy names are resolved on the
     us-east-1 provider, so they take AWS managed policies or a custom policy's .name reference.
     prevent_all_caching stops the edge AND the browser caching the path: it selects
