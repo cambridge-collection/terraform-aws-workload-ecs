@@ -159,6 +159,12 @@ variable "cloudfront_default_cache_policy" {
   default     = "Managed-CachingDisabled"
 }
 
+variable "cloudfront_default_origin_request_policy" {
+  type        = string
+  description = "Origin request policy name for the CloudFront Distribution's default cache behaviour"
+  default     = "Managed-AllViewer"
+}
+
 variable "cloudfront_ordered_cache_behaviors" {
   type = list(object({
     path_pattern                    = string
@@ -180,7 +186,7 @@ variable "cloudfront_ordered_cache_behaviors" {
     order BEFORE the default behaviour (first match wins). List specific patterns before broad ones.
     path_pattern matches the INCOMING viewer URI, before any viewer-request function rewrites it.
     target_origin_id must match the id of an origin. When omitted, the behaviour targets the service
-    origin and inherits the default behaviour's allowed_methods, cached_methods, Managed-AllViewer
+    origin and inherits the default behaviour's allowed_methods, cached_methods,
     origin request policy and viewer functions; otherwise these default to GET/HEAD and none
     (respectively) for backwards compatibility.
     cache_policy_id takes precedence over cache_policy_name. Policy names are resolved on the

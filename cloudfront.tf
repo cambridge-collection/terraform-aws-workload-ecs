@@ -5,7 +5,7 @@ locals {
       allowed_methods                 = b.allowed_methods != null ? b.allowed_methods : b.target_origin_id == null ? var.cloudfront_allowed_methods : ["GET", "HEAD"]
       cached_methods                  = b.cached_methods != null ? b.cached_methods : b.target_origin_id == null ? var.cloudfront_cached_methods : ["GET", "HEAD"]
       cache_policy_name               = b.prevent_all_caching ? "Managed-CachingDisabled" : b.cache_policy_name
-      origin_request_policy_name      = b.origin_request_policy_name != null ? b.origin_request_policy_name : b.target_origin_id == null ? "Managed-AllViewer" : null
+      origin_request_policy_name      = b.origin_request_policy_name != null ? b.origin_request_policy_name : b.target_origin_id == null ? var.cloudfront_default_origin_request_policy : null
       attach_viewer_request_function  = b.attach_viewer_request_function != null ? b.attach_viewer_request_function : b.target_origin_id == null
       attach_viewer_response_function = b.attach_viewer_response_function != null ? b.attach_viewer_response_function : b.target_origin_id == null
     })
@@ -15,7 +15,7 @@ locals {
     [for b in local.cloudfront_ordered_cache_behaviors : b.cache_policy_name if b.prevent_all_caching || b.cache_policy_id == null],
   ))
   cloudfront_origin_request_policy_names = toset(concat(
-    ["Managed-AllViewer"],
+    [var.cloudfront_default_origin_request_policy],
     compact([for b in local.cloudfront_ordered_cache_behaviors : b.origin_request_policy_name]),
   ))
   cloudfront_response_headers_policy_names = toset(compact([for b in local.cloudfront_ordered_cache_behaviors : b.response_headers_policy_name]))
@@ -120,7 +120,7 @@ resource "aws_cloudfront_distribution" "this" {
     target_origin_id         = local.domain_name
     viewer_protocol_policy   = "redirect-to-https"
     cache_policy_id          = data.aws_cloudfront_cache_policy.selected[var.cloudfront_default_cache_policy].id
-    origin_request_policy_id = data.aws_cloudfront_origin_request_policy.selected["Managed-AllViewer"].id
+    origin_request_policy_id = data.aws_cloudfront_origin_request_policy.selected[var.cloudfront_default_origin_request_policy].id
 
     dynamic "function_association" {
       for_each = var.cloudfront_viewer_request_function_arn != null ? [1] : []
