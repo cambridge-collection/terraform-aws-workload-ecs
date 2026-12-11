@@ -16,13 +16,10 @@ locals {
   ))
   cloudfront_origin_request_policy_names = toset(concat(
     ["Managed-AllViewer"],
-    [for b in local.cloudfront_ordered_cache_behaviors : b.origin_request_policy_name if b.origin_request_policy_name != null],
+    compact([for b in local.cloudfront_ordered_cache_behaviors : b.origin_request_policy_name]),
   ))
-  cloudfront_response_headers_policy_names = toset([
-    for b in local.cloudfront_ordered_cache_behaviors : b.response_headers_policy_name
-    if b.response_headers_policy_name != null
-  ])
-  cloudfront_prevent_all_caching_used = anytrue([for b in local.cloudfront_ordered_cache_behaviors : b.prevent_all_caching])
+  cloudfront_response_headers_policy_names = toset(compact([for b in local.cloudfront_ordered_cache_behaviors : b.response_headers_policy_name]))
+  cloudfront_prevent_all_caching_used      = anytrue([for b in local.cloudfront_ordered_cache_behaviors : b.prevent_all_caching])
 }
 
 data "aws_cloudfront_cache_policy" "selected" {
