@@ -91,15 +91,18 @@ resource "aws_cloudfront_distribution" "this" {
   }
 
   dynamic "ordered_cache_behavior" {
-    for_each = { for ocb in var.cloudfront_ordered_cache_behaviors : ocb.target_origin_id => ocb }
+    # Iterate the list directly so behaviours keep the caller's order: CloudFront
+    # evaluates ordered behaviours first to last, and a map would sort them by key.
+    for_each = var.cloudfront_ordered_cache_behaviors
     content {
-      path_pattern           = ordered_cache_behavior.value.path_pattern
-      target_origin_id       = ordered_cache_behavior.value.target_origin_id
-      allowed_methods        = ordered_cache_behavior.value.allowed_methods
-      cached_methods         = ordered_cache_behavior.value.cached_methods
-      viewer_protocol_policy = ordered_cache_behavior.value.viewer_protocol_policy
-      cache_policy_id        = coalesce(ordered_cache_behavior.value.cache_policy_id, data.aws_cloudfront_cache_policy.managed_caching_disabled.0.id)
-      compress               = ordered_cache_behavior.value.compress
+      path_pattern             = ordered_cache_behavior.value.path_pattern
+      target_origin_id         = ordered_cache_behavior.value.target_origin_id
+      allowed_methods          = ordered_cache_behavior.value.allowed_methods
+      cached_methods           = ordered_cache_behavior.value.cached_methods
+      viewer_protocol_policy   = ordered_cache_behavior.value.viewer_protocol_policy
+      cache_policy_id          = coalesce(ordered_cache_behavior.value.cache_policy_id, data.aws_cloudfront_cache_policy.managed_caching_disabled.0.id)
+      compress                 = ordered_cache_behavior.value.compress
+      origin_request_policy_id = ordered_cache_behavior.value.origin_request_policy_id
     }
   }
 
