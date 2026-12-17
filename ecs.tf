@@ -122,6 +122,15 @@ resource "aws_ecs_service" "this" {
     }
   }
 
+  dynamic "ordered_placement_strategy" {
+    for_each = var.ecs_service_ordered_placement_strategy
+
+    content {
+      type  = ordered_placement_strategy.value.type
+      field = ordered_placement_strategy.value.field
+    }
+  }
+
   lifecycle {
     precondition {
       condition     = (var.ecs_network_mode == "awsvpc" && length(var.vpc_subnet_ids) > 0) || var.ecs_network_mode != "awsvpc"
