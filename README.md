@@ -133,6 +133,8 @@ The ECS service is configured with a [deployment circuit breaker](https://docs.a
 
 Services that take a while to start can set `ecs_service_health_check_grace_period_seconds` so that failing load balancer or container health checks during startup don't count against new tasks.
 
+To notify an SNS topic when the circuit breaker marks a deployment as failed, set `ecs_service_deployment_failure_sns_topic_arn`. The module creates an EventBridge rule scoped to this ECS service and sends a message containing the service name, deployment ID and failure reason. The topic and its policy allowing `events.amazonaws.com` to publish must be managed by the caller. No notification resources are created when the input is left as `null`.
+
 ## Requirements
 
 No requirements.
@@ -159,6 +161,8 @@ No modules.
 | [aws_appautoscaling_target.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/appautoscaling_target) | resource |
 | [aws_autoscaling_attachment.automatic_attachment](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/autoscaling_attachment) | resource |
 | [aws_cloudfront_distribution.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudfront_distribution) | resource |
+| [aws_cloudwatch_event_rule.ecs_service_deployment_failed](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_rule) | resource |
+| [aws_cloudwatch_event_target.ecs_service_deployment_failed](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_target) | resource |
 | [aws_datasync_location_efs.target](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/datasync_location_efs) | resource |
 | [aws_datasync_location_s3.source](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/datasync_location_s3) | resource |
 | [aws_datasync_task.s3_to_efs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/datasync_task) | resource |
@@ -284,6 +288,7 @@ No modules.
 | <a name="input_ecs_service_container_port"></a> [ecs\_service\_container\_port](#input\_ecs\_service\_container\_port) | Container port number associated load balancer configuration in the ECS service. This must match a container port in the container definition port mappings | `number` | n/a | yes |
 | <a name="input_ecs_service_deployment_circuit_breaker_enable"></a> [ecs\_service\_deployment\_circuit\_breaker\_enable](#input\_ecs\_service\_deployment\_circuit\_breaker\_enable) | Whether to enable the ECS deployment circuit breaker, which marks a deployment as failed when its tasks repeatedly fail to start or reach a steady state | `bool` | `true` | no |
 | <a name="input_ecs_service_deployment_circuit_breaker_rollback"></a> [ecs\_service\_deployment\_circuit\_breaker\_rollback](#input\_ecs\_service\_deployment\_circuit\_breaker\_rollback) | Whether ECS should roll back to the last completed deployment when the deployment circuit breaker marks a deployment as failed. Only has an effect when ecs\_service\_deployment\_circuit\_breaker\_enable is true | `bool` | `true` | no |
+| <a name="input_ecs_service_deployment_failure_sns_topic_arn"></a> [ecs\_service\_deployment\_failure\_sns\_topic\_arn](#input\_ecs\_service\_deployment\_failure\_sns\_topic\_arn) | SNS topic ARN to notify when this ECS service deployment fails. Null disables notifications | `string` | `null` | no |
 | <a name="input_ecs_service_deployment_maximum_percent"></a> [ecs\_service\_deployment\_maximum\_percent](#input\_ecs\_service\_deployment\_maximum\_percent) | Maximum percentage of tasks to allowed to run during a deployment (percentage of desired count) | `number` | `200` | no |
 | <a name="input_ecs_service_deployment_minimum_healthy_percent"></a> [ecs\_service\_deployment\_minimum\_healthy\_percent](#input\_ecs\_service\_deployment\_minimum\_healthy\_percent) | Minimum percentage of tasks to keep running during a deployment (percentage of desired count) | `number` | `100` | no |
 | <a name="input_ecs_service_desired_count"></a> [ecs\_service\_desired\_count](#input\_ecs\_service\_desired\_count) | Sets the Desired Count for the ECS Service | `number` | `1` | no |
