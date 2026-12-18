@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.7.0](https://github.com/cambridge-collection/terraform-aws-workload-ecs/compare/v4.6.1...v4.7.0) (2026-12-18)
+
+
+### Features
+
+* **ecs:** support ordered placement strategy on the ECS service ([5fff866](https://github.com/cambridge-collection/terraform-aws-workload-ecs/commit/5fff86613b34485dad2a368139403339df8b5b52))
+
 ## [4.6.1](https://github.com/cambridge-collection/terraform-aws-workload-ecs/compare/v4.6.0...v4.6.1) (2026-12-03)
 
 
