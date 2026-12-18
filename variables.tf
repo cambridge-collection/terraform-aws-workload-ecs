@@ -288,6 +288,15 @@ variable "ecs_service_capacity_provider_strategy_weight" {
   default     = 100
 }
 
+variable "ecs_service_ordered_placement_strategy" {
+  type = list(object({
+    type  = string
+    field = string
+  }))
+  description = "Ordered list of ECS task placement strategies for the ECS service, applied in the order given. Each entry has a type (binpack, random or spread) and a field (for example memory, cpu or attribute:ecs.availability-zone). Leave empty to use the ECS default placement"
+  default     = []
+}
+
 variable "ecs_service_use_autoscaling" {
   type        = bool
   description = "Whether to add a scaling policy to the ECS service"
