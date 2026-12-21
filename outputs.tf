@@ -63,6 +63,11 @@ output "cloudfront_distribution_id" {
   description = "ID of the CloudFront Distribution"
 }
 
+output "cloudfront_default_origin_id" {
+  value       = local.domain_name
+  description = "ID of the CloudFront Distribution's default origin, for use as target_origin_id in cloudfront_ordered_cache_behaviors"
+}
+
 output "cloudwatch_log_group_arn" {
   value       = var.cloudwatch_log_group_arn
   description = "ARN of the CloudWatch Log Group used by ECS"

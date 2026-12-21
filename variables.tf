@@ -155,15 +155,16 @@ variable "cloudfront_custom_error_responses" {
 
 variable "cloudfront_ordered_cache_behaviors" {
   type = list(object({
-    path_pattern           = string
-    target_origin_id       = string
-    allowed_methods        = optional(list(string), ["GET", "HEAD"])
-    cached_methods         = optional(list(string), ["GET", "HEAD"])
-    viewer_protocol_policy = optional(string, "redirect-to-https")
-    cache_policy_id        = optional(string)
-    compress               = optional(bool, true)
+    path_pattern             = string
+    target_origin_id         = string
+    allowed_methods          = optional(list(string), ["GET", "HEAD"])
+    cached_methods           = optional(list(string), ["GET", "HEAD"])
+    viewer_protocol_policy   = optional(string, "redirect-to-https")
+    cache_policy_id          = optional(string)
+    compress                 = optional(bool, true)
+    origin_request_policy_id = optional(string)
   }))
-  description = "Optional list of ordered cache behaviours to add to the CloudFront Distribution. Target origin ID must match the id of an origin"
+  description = "Optional list of ordered cache behaviours to add to the CloudFront Distribution, in precedence order. Target origin ID must match the id of an origin. Origin request policy ID is optional; when omitted, only the headers, cookies and query strings in the cache policy are forwarded to the origin"
   default     = []
 }
 
