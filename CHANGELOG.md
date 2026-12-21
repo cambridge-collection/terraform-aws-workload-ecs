@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.8.0](https://github.com/cambridge-collection/terraform-aws-workload-ecs/compare/v4.7.0...v4.8.0) (2026-12-21)
+
+
+### Features
+
+* **ecs:** notify SNS when deployments fail ([e996168](https://github.com/cambridge-collection/terraform-aws-workload-ecs/commit/e996168744329faffb9662f766b05a1e4e39c64d))
+
 ## [4.7.0](https://github.com/cambridge-collection/terraform-aws-workload-ecs/compare/v4.6.1...v4.7.0) (2026-12-18)
 
 
