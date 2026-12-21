@@ -237,6 +237,12 @@ variable "ecs_service_deployment_circuit_breaker_rollback" {
   default     = true
 }
 
+variable "ecs_service_deployment_failure_sns_topic_arn" {
+  type        = string
+  description = "SNS topic ARN to notify when this ECS service deployment fails. Null disables notifications"
+  default     = null
+}
+
 variable "ecs_service_health_check_grace_period_seconds" {
   type        = number
   description = "Seconds ECS ignores failing load balancer and container health checks for newly started tasks. Leave null for the AWS default (0)"
