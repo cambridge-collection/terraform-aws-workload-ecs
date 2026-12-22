@@ -71,11 +71,24 @@ run "notifications_disabled_by_default" {
   }
 }
 
+run "notifications_require_topic_arn" {
+  command = plan
+
+  variables {
+    ecs_service_deployment_failure_notifications_enabled = true
+  }
+
+  expect_failures = [
+    aws_cloudwatch_event_target.ecs_service_deployment_failed,
+  ]
+}
+
 run "notifications_enabled" {
   command = apply
 
   variables {
-    ecs_service_deployment_failure_sns_topic_arn = "arn:aws:sns:eu-west-1:123456789012:ecs-deployment-failures"
+    ecs_service_deployment_failure_notifications_enabled = true
+    ecs_service_deployment_failure_sns_topic_arn         = "arn:aws:sns:eu-west-1:123456789012:ecs-deployment-failures"
   }
 
   assert {

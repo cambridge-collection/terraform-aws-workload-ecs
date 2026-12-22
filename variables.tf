@@ -237,9 +237,15 @@ variable "ecs_service_deployment_circuit_breaker_rollback" {
   default     = true
 }
 
+variable "ecs_service_deployment_failure_notifications_enabled" {
+  type        = bool
+  description = "Whether to create EventBridge resources that notify an SNS topic when this ECS service deployment fails"
+  default     = false
+}
+
 variable "ecs_service_deployment_failure_sns_topic_arn" {
   type        = string
-  description = "SNS topic ARN to notify when this ECS service deployment fails. Null disables notifications"
+  description = "SNS topic ARN to notify when this ECS service deployment fails. Required when ecs_service_deployment_failure_notifications_enabled is true"
   default     = null
 }
 
