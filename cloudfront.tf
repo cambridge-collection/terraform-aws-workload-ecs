@@ -13,53 +13,48 @@ data "aws_cloudfront_origin_request_policy" "managed_all_viewer" {
 }
 
 resource "aws_cloudfront_distribution" "this" {
-  count = var.cloudfront_distribution_create && var.allow_public_access ? 1 : 0
+  count = var.cloudfront_distribution_create && var.allow_public_access && length(var.cloudfront_origins) > 0 ? 1 : 0
 
   provider = aws.us-east-1
 
-  comment         = "${local.domain_name} CloudFront Distribution"
-  price_class     = "PriceClass_100"
-  enabled         = true
-  web_acl_id      = var.cloudfront_waf_acl_arn
-  http_version    = "http2"
-  is_ipv6_enabled = true
-  aliases         = concat([local.domain_name], var.alternative_domain_names)
-
-  origin {
-    dynamic "vpc_origin_config" {
-      for_each = var.cloudfront_vpc_origin_id != null ? [1] : []
-      content {
-        vpc_origin_id            = var.cloudfront_vpc_origin_id
-        origin_keepalive_timeout = 5
-        origin_read_timeout      = var.cloudfront_origin_read_timeout
-      }
-    }
-
-    dynamic "custom_origin_config" {
-      for_each = var.cloudfront_vpc_origin_id == null ? [1] : []
-      content {
-        http_port                = 80
-        https_port               = 443
-        origin_keepalive_timeout = 5
-        origin_protocol_policy   = "https-only"
-        origin_read_timeout      = var.cloudfront_origin_read_timeout
-        origin_ssl_protocols     = ["TLSv1.2"]
-      }
-    }
-
-    connection_attempts = var.cloudfront_origin_connection_attempts
-    domain_name         = var.cloudfront_vpc_origin_id != null ? local.domain_name : var.alb_dns_name
-    origin_id           = local.domain_name
-    origin_path         = ""
-  }
+  comment             = "${local.domain_name} CloudFront Distribution"
+  price_class         = "PriceClass_100"
+  enabled             = true
+  web_acl_id          = var.cloudfront_waf_acl_arn
+  http_version        = "http2"
+  is_ipv6_enabled     = true
+  aliases             = local.cloudfront_aliases
+  default_root_object = one([for origin in var.cloudfront_origins : origin.s3_root_object])
 
   dynamic "origin" {
-    for_each = { for additional_origin in var.cloudfront_additional_origins : additional_origin.id => additional_origin }
+    for_each = { for origin in var.cloudfront_origins : origin.alias => origin }
     content {
       domain_name              = origin.value.domain_name
-      origin_id                = origin.value.id
-      origin_access_control_id = origin.value.access_control_id
-      origin_path              = origin.value.path
+      origin_id                = origin.value.alias
+      origin_access_control_id = origin.value.s3_access_control_id
+      origin_path              = origin.value.s3_path
+      connection_attempts      = origin.value.connection_attempts
+
+      dynamic "vpc_origin_config" {
+        for_each = origin.value.vpc_origin_id != null ? [1] : []
+        content {
+          vpc_origin_id            = origin.value.vpc_origin_id
+          origin_keepalive_timeout = origin.value.keepalive_timeout
+          origin_read_timeout      = origin.value.read_timeout
+        }
+      }
+
+      dynamic "custom_origin_config" {
+        for_each = origin.value.vpc_origin_id == null && origin.value.s3_access_control_id == null ? [1] : []
+        content {
+          http_port                = 80
+          https_port               = 443
+          origin_keepalive_timeout = 5
+          origin_protocol_policy   = "https-only"
+          origin_read_timeout      = origin.value.read_timeout
+          origin_ssl_protocols     = ["TLSv1.2"]
+        }
+      }
     }
   }
 

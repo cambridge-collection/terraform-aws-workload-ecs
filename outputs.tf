@@ -59,8 +59,13 @@ output "ecs_service_name" {
 }
 
 output "cloudfront_distribution_id" {
-  value       = var.cloudfront_distribution_create && var.allow_public_access ? aws_cloudfront_distribution.this.0.id : ""
+  value       = one(aws_cloudfront_distribution.this.*.id)
   description = "ID of the CloudFront Distribution"
+}
+
+output "cloudfront_distribution_arn" {
+  value       = one(aws_cloudfront_distribution.this.*.arn)
+  description = "ARN of the CloudFront Distribution"
 }
 
 output "cloudwatch_log_group_arn" {

@@ -118,18 +118,6 @@ variable "cloudfront_viewer_response_function_arn" {
   default     = null
 }
 
-variable "cloudfront_origin_read_timeout" {
-  type        = number
-  description = "Read timeout for CloudFront origin"
-  default     = 60
-}
-
-variable "cloudfront_origin_connection_attempts" {
-  type        = number
-  description = "Number of times that CloudFront attempts to connect to the origin. Must be between 1-3"
-  default     = 3
-}
-
 variable "cloudfront_access_logging" {
   type        = bool
   description = "Whether to log CloudFront requests"
@@ -167,14 +155,19 @@ variable "cloudfront_ordered_cache_behaviors" {
   default     = []
 }
 
-variable "cloudfront_additional_origins" {
+variable "cloudfront_origins" {
   type = list(object({
-    domain_name       = string
-    id                = string
-    access_control_id = string
-    path              = string
+    domain_name          = string
+    alias                = string # doubles as origin_id
+    s3_path              = optional(string)
+    s3_root_object       = optional(string)
+    s3_access_control_id = optional(string)
+    vpc_origin_id        = optional(string)
+    keepalive_timeout    = optional(number, 5)
+    read_timeout         = optional(number, 60)
+    connection_attempts  = optional(number, 3)
   }))
-  description = "Optional list of additional origins to add to the CloudFront Distribution"
+  description = "List of origins to add to the CloudFront distribution. Must be supplied if cloudfront_distribution_create is true"
   default     = []
 }
 
