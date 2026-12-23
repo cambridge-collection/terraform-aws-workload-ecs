@@ -12,6 +12,13 @@ data "aws_cloudfront_origin_request_policy" "managed_all_viewer" {
   name     = "Managed-AllViewer"
 }
 
+data "aws_cloudfront_origin_request_policy" "managed_cors_s3_origin" {
+  count = anytrue([for origin in var.cloudfront_origins : origin.s3_access_control_id != null]) ? 1 : 0
+
+  provider = aws.us-east-1
+  name     = "Managed-CORS-S3Origin"
+}
+
 resource "aws_cloudfront_distribution" "this" {
   count = var.cloudfront_distribution_create && var.allow_public_access && length(var.cloudfront_origins) > 0 ? 1 : 0
 
@@ -59,14 +66,17 @@ resource "aws_cloudfront_distribution" "this" {
   }
 
   default_cache_behavior {
-    allowed_methods          = var.cloudfront_allowed_methods
-    cached_methods           = var.cloudfront_cached_methods
-    compress                 = true
-    smooth_streaming         = false
-    target_origin_id         = local.domain_name
-    viewer_protocol_policy   = "redirect-to-https"
-    cache_policy_id          = data.aws_cloudfront_cache_policy.managed_caching_disabled.0.id
-    origin_request_policy_id = data.aws_cloudfront_origin_request_policy.managed_all_viewer.0.id
+    allowed_methods        = var.cloudfront_allowed_methods
+    cached_methods         = var.cloudfront_cached_methods
+    compress               = true
+    smooth_streaming       = false
+    target_origin_id       = local.domain_name
+    viewer_protocol_policy = "redirect-to-https"
+    cache_policy_id        = data.aws_cloudfront_cache_policy.managed_caching_disabled.0.id
+    origin_request_policy_id = coalesce(
+      one(data.aws_cloudfront_origin_request_policy.managed_cors_s3_origin.*.id),
+      one(data.aws_cloudfront_origin_request_policy.managed_all_viewer.*.id)
+    )
 
     dynamic "function_association" {
       for_each = var.cloudfront_viewer_request_function_arn != null ? [1] : []
